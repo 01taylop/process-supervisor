@@ -17,7 +17,7 @@ describe.each([
     start: () => spawn('sleep', ['10']),
     stop: (proc: ChildProcess) => {
       proc.kill('SIGTERM')
-      return new Promise(resolve => proc.on('exit', resolve))
+      return new Promise<void>(resolve => proc.on('exit', () => resolve()))
     }
   }
 
@@ -170,7 +170,7 @@ describe.each([
     supervisor.register('sleep', SLEEP_PROCESS)
 
     await supervisor.start('sleep')
-    const instance = supervisor.getInstance('sleep')
+    const instance = supervisor.getInstance<ChildProcess>('sleep')
 
     expect(instance).toBeTruthy()
     expect(instance?.pid).toBeGreaterThan(0)
